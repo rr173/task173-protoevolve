@@ -82,8 +82,8 @@ func CheckFieldReadWrite(direction, messageName string, sender, receiver map[int
 				}
 			default: // added / optional
 				if rejectUnknown {
-					checks = append(checks, FieldCheck{direction, messageName, ref(sf), model.ProofIncompatible,
-						"可选字段在接收方缺失，接收方拒绝未知字段，需降级为忽略"})
+					checks = append(checks, FieldCheck{direction, messageName, ref(sf), model.ProofDegrade,
+						"可选字段在接收方缺失，接收方拒绝未知字段，发送方需降级为不发送"})
 				} else {
 					checks = append(checks, FieldCheck{direction, messageName, ref(sf), model.ProofCompatible,
 						"未知可选字段被接收方忽略"})
