@@ -35,11 +35,13 @@ func Negotiate(clientCaps, serverCaps []string, exclusiveRules map[string][]stri
 	}
 	sort.Strings(res.Negotiated)
 	sort.Strings(res.Missing)
-	// 互斥检查：同一互斥键下，两端启用超过一个能力即冲突。
+	// 互斥检查：同一互斥键下，两端合计启用超过一个能力即冲突。
+	// 只要客户端或服务端任一启用了组内某个能力，即计入启用集合；
+	// 启用集合中不同能力多于一个，说明两端在互斥组内选择了不一致或同时开启了互斥项。
 	for key, group := range exclusiveRules {
 		enabled := make([]string, 0)
 		for _, name := range group {
-			if clientSet[name] && serverSet[name] {
+			if clientSet[name] || serverSet[name] {
 				enabled = append(enabled, name)
 			}
 		}
