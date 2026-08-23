@@ -130,10 +130,11 @@ func (r *ProtocolRepo) ResolveVersion(protocolID int64, minMajor, minMinor, maxM
 		`SELECT id,protocol_id,major,minor,patch,status,created_at,validated_at,published_at,retired_at
 		 FROM protocol_versions
 		 WHERE protocol_id=?
+		   AND status != ?
 		   AND (major > ? OR (major = ? AND minor >= ?))
 		   AND (major < ? OR (major = ? AND minor <= ?))
 		 ORDER BY major DESC, minor DESC, patch DESC LIMIT 1`,
-		protocolID, minMajor, minMajor, minMinor, maxMajor, maxMajor, maxMinor,
+		protocolID, model.VersionRetired, minMajor, minMajor, minMinor, maxMajor, maxMajor, maxMinor,
 	)
 	return scanVersion(row)
 }
