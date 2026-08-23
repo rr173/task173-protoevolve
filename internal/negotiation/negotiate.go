@@ -53,12 +53,13 @@ func Negotiate(clientCaps, serverCaps []string, exclusiveRules map[string][]stri
 }
 
 // Verdict 汇总协商结果到证明结论。
+// 互斥冲突 -> 不兼容；仅一端声明的能力 -> 需降级；双方都声明 -> 兼容。
 func (r *Result) Verdict() string {
 	if len(r.Conflict) > 0 {
 		return model.ProofIncompatible
 	}
 	if len(r.Missing) > 0 {
-		return model.ProofCompatible
+		return model.ProofDegrade
 	}
 	return model.ProofCompatible
 }
