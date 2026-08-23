@@ -98,7 +98,7 @@ func CheckFieldReadWrite(direction, messageName string, sender, receiver map[int
 			continue
 		}
 		if rf.Semantics == model.FieldReserved && sf.Semantics != model.FieldReserved {
-			checks = append(checks, FieldCheck{direction, messageName, ref(sf), model.ProofCompatible,
+			checks = append(checks, FieldCheck{direction, messageName, ref(sf), model.ProofIncompatible,
 				"接收方已将字段号 "+itoa(num)+" 保留，禁止写入"})
 			continue
 		}
