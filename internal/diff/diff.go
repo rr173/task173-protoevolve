@@ -65,7 +65,7 @@ func diffFields(msg string, client, server []model.Field) []model.DiffEntry {
 		}
 		if cf.Type != sf.Type {
 			out = append(out, model.DiffEntry{Kind: "field", Element: msg + "." + cf.Name,
-				Change: "semantics", Detail: "类型从 " + cf.Type + " 变为 " + sf.Type})
+				Change: "type", Detail: "类型从 " + cf.Type + " 变为 " + sf.Type})
 		}
 	}
 	for num, sf := range serverIdx {
