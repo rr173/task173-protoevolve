@@ -50,9 +50,11 @@ func RankVerdict(v string) int {
 func rank(v string) int {
 	switch v {
 	case model.ProofIncompatible:
-		return 1
+		return 3
 	case model.ProofDegrade:
 		return 2
+	case model.ProofCompatible:
+		return 1
 	}
 	return 0
 }
