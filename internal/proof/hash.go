@@ -27,7 +27,7 @@ func HashInputs(clientVersion, serverVersion *model.ProtocolVersion,
 func HashContractMatrix(entries []model.ContractEntry) string {
 	h := sha256.New()
 	for _, e := range entries {
-		fmt.Fprintf(h, "%s|%s\n", e.Direction, e.Message)
+		fmt.Fprintf(h, "%s|%s|%s\n", e.Direction, e.Message, e.Verdict)
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }

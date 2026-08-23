@@ -41,6 +41,21 @@ func TestExtractEntriesDedup(t *testing.T) {
 	}
 }
 
+func TestHashContractMatrixDistinguishesVerdicts(t *testing.T) {
+	// 两个矩阵方向+消息相同但结论不同，哈希必须不同。
+	compatible := []model.ContractEntry{
+		{Direction: model.DirectionClientToServer, Message: "hello", Verdict: model.ProofCompatible},
+	}
+	incompatible := []model.ContractEntry{
+		{Direction: model.DirectionClientToServer, Message: "hello", Verdict: model.ProofIncompatible},
+	}
+	a := HashContractMatrix(compatible)
+	b := HashContractMatrix(incompatible)
+	if a == b {
+		t.Fatalf("结论不同应产生不同哈希: %s vs %s", a, b)
+	}
+}
+
 func TestRunIncompatibleWhenRequiredFieldMissing(t *testing.T) {
 	in := &Input{
 		ClientVersion: &model.ProtocolVersion{ID: 1, Major: 1, Minor: 0, Patch: 0},
