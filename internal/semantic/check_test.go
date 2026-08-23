@@ -58,6 +58,58 @@ func TestTypeMismatchIncompatible(t *testing.T) {
 	}
 }
 
+func TestInt32WidensToInt64(t *testing.T) {
+	// 发送方 int32 -> 接收方 int64：数值拓宽，应判兼容。
+	if !TypeCompatible("int32", "int64") {
+		t.Fatal("int32 发送方写入 int64 接收方应为兼容拓宽")
+	}
+	sender := map[int]*model.Field{1: mkField(1, "v", "int32", model.FieldOptional, false)}
+	receiver := map[int]*model.Field{1: mkField(1, "v", "int64", model.FieldOptional, false)}
+	checks := CheckFieldReadWrite("c2s", "m", sender, receiver, false)
+	if checks[0].Verdict != model.ProofCompatible {
+		t.Fatalf("期望 int32->int64 兼容，实际 %s：%s", checks[0].Verdict, checks[0].Reason)
+	}
+}
+
+func TestNumericWideningRules(t *testing.T) {
+	// 数值拓宽规则总览：窄整型可无损写入更宽整型。
+	widenOK := []struct{ from, to string }{
+		{"int32", "int64"},
+		{"uint32", "uint64"},
+		{"uint32", "int64"},
+		{"sint32", "int32"},
+		{"sint32", "int64"},
+		{"sint64", "int64"},
+	}
+	for _, c := range widenOK {
+		if !TypeCompatible(c.from, c.to) {
+			t.Errorf("拓宽 %s -> %s 应判兼容", c.from, c.to)
+		}
+	}
+	// 逆向（窄化）应判不兼容，确保拓宽是单向的。
+	narrowBad := []struct{ from, to string }{
+		{"int64", "int32"},
+		{"uint64", "uint32"},
+		{"int64", "sint32"},
+	}
+	for _, c := range narrowBad {
+		if TypeCompatible(c.from, c.to) {
+			t.Errorf("窄化 %s -> %s 不应判兼容", c.from, c.to)
+		}
+	}
+}
+
+func TestSameTypeAndUnrelatedType(t *testing.T) {
+	// 同类型字段不受拓宽规则影响，仍判兼容。
+	if !TypeCompatible("int32", "int32") || !TypeCompatible("int64", "int64") {
+		t.Fatal("同类型应判兼容")
+	}
+	// 不相关类型仍判不兼容，确保正常字段检查不受影响。
+	if TypeCompatible("string", "int64") || TypeCompatible("bool", "string") {
+		t.Fatal("不相关类型应判不兼容")
+	}
+}
+
 func TestReservedReceiverFieldBlocksWrite(t *testing.T) {
 	sender := map[int]*model.Field{5: mkField(5, "v", "string", model.FieldOptional, false)}
 	receiver := map[int]*model.Field{5: mkField(5, "v", "string", model.FieldReserved, false)}

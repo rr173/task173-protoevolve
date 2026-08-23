@@ -30,8 +30,10 @@ func WorstVerdict(a, b string) string {
 }
 
 // 类型兼容矩阵：发送方类型 -> 接收方可接受类型集合。
+// 整型遵循数值拓宽规则：窄整型可写入更宽的同号整型而无损
+// （int32->int64、uint32->uint64/int64、sint32->int64 等）。
 var typeAcceptable = map[string]map[string]bool{
-	"int32":  {"int32": true, "double": true, "float": true},
+	"int32":  {"int32": true, "int64": true, "double": true, "float": true},
 	"int64":  {"int64": true, "double": true},
 	"uint32": {"uint32": true, "uint64": true, "int64": true, "double": true},
 	"uint64": {"uint64": true, "double": true},
